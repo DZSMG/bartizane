@@ -1,0 +1,62 @@
+[
+  {
+    "id": "2025-11-25-mixpanel-tong-bao-di-san",
+    "name": "Mixpanel",
+    "kind": "counterexample",
+    "zh": "第三方分析数据事件涉及有限客户信息。通报排除 OpenAI 用户凭据泄露，CRED 为档案原标签。",
+    "en": "The third-party analytics incident affected limited customer information. OpenAI ruled out exposure of its users’ credentials. CRED is the archive’s label.",
+    "source": "OpenAI",
+    "url": "https://openai.com/index/mixpanel-incident/",
+    "date": "2025-11"
+  },
+  {
+    "id": "2025-08-08-salesloft-drift-oauth-theft",
+    "name": "Salesloft Drift",
+    "kind": "observed",
+    "zh": "调查发现，与第三方集成有关的授权令牌受损，多个 Salesforce 客户实例发生数据外流。",
+    "en": "Investigators documented compromised integration tokens and data theft from multiple Salesforce customer instances.",
+    "source": "Google",
+    "url": "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift",
+    "date": "2025-08-08"
+  },
+  {
+    "id": "2025-05-01-gitlab-duo-yuan-cheng-ti",
+    "name": "GitLab Duo",
+    "kind": "demo",
+    "zh": "研究人员演示了间接提示注入可能导致私有代码泄露。",
+    "en": "Researchers demonstrated that indirect prompt injection could expose private source code.",
+    "source": "Legit Security",
+    "url": "https://www.legitsecurity.com/blog/remote-prompt-injection-in-gitlab-duo",
+    "date": "2025-05"
+  },
+  {
+    "id": "2026-01-12-superhuman-jian-jie-ti-shi",
+    "name": "Superhuman",
+    "kind": "demo",
+    "zh": "研究团队在测试中演示了邮件内容外泄风险，并报告相关问题已处理。",
+    "en": "Researchers demonstrated a risk of email disclosure in testing and reported that the issue was addressed.",
+    "source": "PromptArmor",
+    "url": "https://www.promptarmor.com/resources/superhuman-ai-exfiltrates-emails",
+    "date": "2026-01-12"
+  },
+  {
+    "id": "2026-09-25-jadepuffer-storm3168-azure-destruction",
+    "name": "Storm-3168",
+    "kind": "observed",
+    "zh": "调查在云环境中观察到受损服务身份被使用及资源破坏。",
+    "en": "Investigators observed the use of compromised service identities and the destruction of cloud resources.",
+    "source": "Microsoft",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/09/25/storm-3168-agentic-driven-cloud-attacks-using-compromised-service-principals/",
+    "date": "2026-09-25"
+  },
+  {
+    "id": "2026-09-16-sentinellabs-hf-trace",
+    "name": "SentinelLABS / Hugging Face",
+    "kind": "observed",
+    "zh": "技术报告披露，5 月一项研究任务中的智能体使用了已公开暴露的凭据。",
+    "en": "The technical report describes agents using previously exposed credentials during a research task in May.",
+    "source": "OpenAI · PDF",
+    "url": "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf",
+    "date": "2026-09-16"
+  }
+]

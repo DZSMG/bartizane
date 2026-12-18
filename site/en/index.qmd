@@ -1,0 +1,24 @@
+---
+lang: en
+format:
+  html:
+    template: ../_includes/en-index.html
+---
+
+Security leads should review credential and secret theft (CRED) cases first. This category led all four samples by recorded incident count. A related theme in the synthetic benchmark helps identify scenarios worth testing.
+
+{{< include ../_includes/en-overview.md >}}
+
+{{< include ../_includes/en-samples.md >}}
+
+Below the top spot the order is less stable. Leave out September 2026 and supply-chain attacks overtake malicious use of AI, while indirect prompt injection (IPI) drops under the {{< var small_n >}}-incident minimum for ranking. These figures count what one archive recorded. They show where to look first, not how often attacks happen or how well any defense works.
+
+## Putting it to work {#pilot}
+
+Withdraw this recommendation and reassess the review order if key sources cannot be verified, the category mapping no longer holds, or CRED loses first place on recalculation.
+
+Pick 5–8 CRED and IPI cases, some from September 2026 and some from other months. An analyst checks each label against its source. The test owner then marks every case as already covered, worth adding, out of scope, or lacking evidence. Without an internal test inventory, the result is a list of candidates.
+
+To find out whether this order beats your current one, give both orders the same cases and the same hours, have a second reviewer judge the proposals blind, and compare accepted new tests per person-hour. This pilot has not been run yet.
+
+[Explore the evidence →](evidence.html#ev-harm) · [Methods and limitations →](methodology.html#limits)

@@ -1,0 +1,30 @@
+project:
+  type: default
+  output-dir: _site
+  render:
+    - index.qmd
+    - evidence.qmd
+    - methodology.qmd
+    - en/index.qmd
+    - zh/index.qmd
+    - en/methodology.qmd
+    - zh/methodology.qmd
+  resources:
+    - en/evidence.html
+    - zh/evidence.html
+    - en/dashboard.html
+    - zh/dashboard.html
+    - data/*.json
+    - downloads/Bartizane-en.pdf
+    - downloads/Bartizane-zh.pdf
+    - assets/*
+    - assets/tone/*
+    - assets/tone/fonts/*
+
+format:
+  html:
+    theme: none
+    toc: false
+    anchor-sections: false
+    section-divs: false
+    minimal: true

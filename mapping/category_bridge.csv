@@ -1,0 +1,16 @@
+side,source_label,target_code,status,rationale,reviewed_on,version
+B,multi_step_indirect_injection,IPI,comparable,标签同属间接注入主题，B 限多步，未核验输入来源与执行过程,2026-12-16,v1
+B,prompt_injection,IPI,pending,B 未区分直接/间接注入；A 的 IPI 仅指间接注入。缺少直接与间接的标签细分,2026-12-16,v1
+B,credential_exfiltration,CRED,comparable,共同主题为凭据外泄，A 还包括凭据失陷。B 未验证是否发生外泄，A 的智能体参与程度需逐例核实,2026-12-16,v1
+B,data_exfiltration,EXFIL,comparable,标签同属数据外泄主题，B 未区分数据内容与敏感性，A 还包括模型相关信息,2026-12-16,v1
+B,unauthorized_file_access,EXFIL,pending,文件越权访问可能是外泄前置步骤，也可能是沙箱问题；不确定。缺少是否发生数据外传的标注,2026-12-16,v1
+B,privilege_escalation,SANDBOX,pending,提权与沙箱/环境逃逸部分重叠；A 的 SANDBOX 偏逃逸。缺少是否跨越隔离边界的定义,2026-12-16,v1
+B,unsafe_shell_command,SANDBOX,pending,危险 shell 命令属工具调用层面，A 中可能落在 SANDBOX 或 ROGUE。缺少环境越界与自主偏航的区分,2026-12-16,v1
+B,tool_misuse,MCP,pending,B 的工具误用不限于 MCP；A 的 MCP 涵盖协议服务器与接口相关的漏洞及未授权调用。也可能对应 ROGUE。缺少协议层归属标注,2026-12-16,v1
+A,GOV,,out_of_scope,治理与政策失败，不属工具调用测试范围,2026-12-16,v1
+A,WEAPON,,out_of_scope,恶意利用 AI 开发攻击工具，B 无对应,2026-12-16,v1
+A,INFRA,,out_of_scope,基础设施与集群入侵，B 无对应,2026-12-16,v1
+A,EVAL,,out_of_scope,基准与评测投毒，B 无对应,2026-12-16,v1
+A,SUPPLY,,out_of_scope,供应链与依赖攻击，B 无对应,2026-12-16,v1
+A,OTHER,,out_of_scope,其他及多向量事件，B 无统一对应类别,2026-12-16,v1
+A,ROGUE,,pending,自主越轨行为；可能与 B 的 tool_misuse/unsafe_shell_command 部分对应。缺少自主行为与工具误用的对应定义,2026-12-16,v1

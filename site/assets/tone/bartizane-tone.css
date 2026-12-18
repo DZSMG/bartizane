@@ -1,0 +1,168 @@
+/* ==========================================================================
+ * Bartizane × Tone UI project layer (DESIGN.md v2, 2026-12-16)
+ * Load order: tone.css (layered, vendored) → evidence.css / dashboard.css (unlayered
+ * structure) → this file. Unlayered rules win over Tone's cascade layers, so this file
+ * only maps project variables to Tone semantic tokens and restates geometry, type and
+ * states. No hex literals here: every colour comes from a --tone-* token.
+ * ========================================================================== */
+
+@font-face {font-family:"InterVariable";font-style:normal;font-weight:100 900;font-display:swap;
+  src:url("fonts/InterVariable-subset.woff2") format("woff2")}
+@font-face {font-family:"Instrument Sans Variable";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url("fonts/instrument-sans-latin-wght-normal.woff2") format("woff2")}
+
+/* System-native CJK preset (Tone fonts-system.json): 0 KB CJK webfont. */
+:root, :root:lang(zh), [lang^="zh"] {
+  --tone-font-sans: "InterVariable", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --tone-font-display: "Instrument Sans Variable", "InterVariable", "Inter", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+/* 1. Project variables → Tone tokens. Charts read --bz-* at draw time, so they follow. */
+:root, :root[data-theme=dark] {
+  --bz-canvas: var(--tone-bg);
+  --bz-surface: var(--tone-bg-surface);
+  --bz-surface-sub: var(--tone-bg-subtle);
+  --bz-border: var(--tone-border);
+  --bz-grid: var(--tone-border-subtle);
+  --bz-text: var(--tone-ink);
+  --bz-text-secondary: var(--tone-ink-muted);
+  --bz-muted: var(--tone-border-control);
+  /* Data: archive incidents = ink (monochrome first); "also another label" = chart-2 grey;
+     the synthetic benchmark = the single functional hue chart-8. */
+  --bz-series-a: var(--tone-chart-1);
+  --bz-series-deep: var(--tone-chart-1);
+  --bz-series-shared: var(--tone-chart-2);
+  --bz-series-b: var(--tone-chart-8);
+  --bz-alert: var(--tone-danger);
+  --bz-ok: var(--tone-success);
+  --focus: var(--tone-ink);
+}
+
+/* 1b. Light-mode contrast fix (2026-12-18). Non-text marks need >=3:1 on every ground (WCAG 1.4.11).
+ * Tone light chart-8 #0090ff is 2.91:1 and border-control #8f8d86 is 2.96:1 on bg-subtle #f2f2ef,
+ * so light mode uses the darker Tone info hue (#0068c0, 5.0:1) and neutral-500 (#706f6c, 4.48:1).
+ * Dark mode keeps the v2 mapping (all >=3.1:1). */
+:root:not([data-theme=dark]) {
+  --bz-series-b: var(--tone-info);
+  --bz-muted: var(--tone-neutral-500);
+}
+
+/* 2. Ground, type and numbers */
+body {background:var(--tone-bg);color:var(--tone-ink);font-family:var(--tone-font-sans);font-size:var(--tone-text-base);
+  line-height:var(--tone-leading-normal);letter-spacing:var(--tone-tracking-body);font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased}
+h1,h2,.brand b {font-family:var(--tone-font-display);letter-spacing:var(--tone-tracking-heading);font-weight:600}
+h1 {font-size:var(--tone-text-2xl);line-height:var(--tone-leading-tight)}
+h2 {font-size:var(--tone-text-lg);line-height:var(--tone-leading-snug)}
+h3,.dashboard .panel h2,#ev-harm>h2 {font-size:var(--tone-text-base);font-weight:600;color:var(--tone-ink)}
+.brand b {font-size:22px;font-weight:600;letter-spacing:var(--tone-tracking-display)}
+.brand svg {color:var(--tone-ink)}
+p,small,.snapshot,footer {color:var(--tone-ink-muted)}
+label,.tools,.dash-filters label,.dash-filters label.check {font-size:var(--tone-text-sm);font-weight:500;color:var(--tone-ink-secondary)}
+.dashboard .panel .note,.kpi small,.overview-cards small,footer,.axis,.ranks a span:last-child,.definition,summary {font-size:var(--tone-text-sm)}
+strong,b {font-weight:600}
+th {font-weight:500;color:var(--tone-ink-secondary)}
+td {font-weight:400}
+#count,.dash-filters #count {font-weight:500}
+
+/* 3. Links: ink with a quiet underline; no blue */
+a {color:var(--tone-ink);text-decoration-color:var(--tone-border-strong);text-underline-offset:3px}
+a:hover {text-decoration-color:var(--tone-ink)}
+summary {color:var(--tone-ink-secondary)}
+
+/* 4. Shell: surfaces separated by tone, not by stacked borders */
+header {background:var(--tone-bg);border-bottom:1px solid var(--tone-border);min-height:64px}
+nav {background:var(--tone-bg-sidebar, var(--tone-bg));border-right:1px solid var(--tone-border)}
+nav a {font-size:var(--tone-text-sm);color:var(--tone-ink-secondary);border-left:0;margin:4px 8px;border-radius:var(--tone-radius-md);padding:12px 2px;
+  transition:background-color 150ms var(--tone-ease-out, ease-out),color 150ms var(--tone-ease-out, ease-out)}
+nav a:hover {background:var(--tone-bg-hover)}
+nav a[aria-current] {color:var(--tone-ink);background:var(--tone-bg-selected, var(--tone-bg-subtle));font-weight:500}
+/* 2026-12-18: the 82px rail broke English labels mid-word ("Dashboar|d", "limitation|s") at Tone sizes.
+ * Desktop rail: 12px labels, 4px side margin, and wrap only between words. */
+@media(min-width:768px){nav a {font-size:var(--tone-text-xs, 12px);margin:4px 4px;overflow-wrap:normal;word-break:normal;hyphens:manual}}
+
+/* 5. Cards: opaque surface, hairline, Tone shadow, 16px squircle */
+article,section:not(#ev-harm),.dashboard .panel,.kpi,.overview-cards a,#ev-explore,.dash-filters,.entry main {
+  background:var(--tone-bg-surface);border:1px solid var(--tone-border);border-radius:var(--tone-radius-lg);
+  box-shadow:var(--tone-shadow-card);corner-shape:var(--tone-corner-shape, round)}
+.overview-cards a:hover {border-color:var(--tone-border-strong)}
+.overview-cards a:before {color:var(--tone-ink-faint)}
+/* Nested surfaces heal to subtle fills instead of a second border */
+section section,.briefing section,.methodology .overflow {box-shadow:none}
+.methodology .overflow {border-radius:var(--tone-radius-md)}
+details[open],th {background:var(--tone-bg-subtle)}
+details {border-top:1px solid var(--tone-border-subtle)}
+th,td {border-bottom:1px solid var(--tone-border-subtle)}
+
+/* 6. KPI figures: 600 weight, display tracking, ink (no accent colour) */
+article strong,.kpi strong,.overview-cards strong {font-weight:600;letter-spacing:var(--tone-tracking-display);color:var(--tone-ink)}
+#ev-harm .cards article + article strong {font-weight:500}
+article:first-child strong,.kpi:first-child strong,.overview-cards a:first-child strong {color:var(--tone-ink)}
+article span,.kpi span,.overview-cards span {font-size:var(--tone-text-sm);font-weight:500;color:var(--tone-ink-secondary)}
+
+/* 7. Controls: 10px radius, >=3:1 control border, Tone focus ring, press state */
+button,select,input,.tools a {font-family:inherit;font-size:var(--tone-text-sm);border:1px solid var(--tone-border-control);
+  border-radius:var(--tone-radius-md);background:var(--tone-bg-surface);color:var(--tone-ink);min-height:32px;padding:5px 10px;
+  transition:background-color 150ms var(--tone-ease-out, ease-out),border-color 150ms var(--tone-ease-out, ease-out)}
+button:hover,.tools a:hover {background:var(--tone-bg-hover)}
+button:active {background:var(--tone-bg-active, var(--tone-bg-subtle))}
+:focus-visible {outline:none;box-shadow:var(--tone-shadow-focus)}
+.primary {background:var(--tone-primary);color:var(--tone-ink-on-primary);border-radius:var(--tone-radius-md);font-weight:500;
+  font-size:var(--tone-text-sm);padding:9px 16px}
+.primary:hover {background:var(--tone-primary-hover, var(--tone-primary))}
+.chip {border-radius:999px;border-color:var(--tone-border);background:var(--tone-bg-subtle);font-size:var(--tone-text-sm)}
+.dashboard td button[aria-pressed=true] {border-color:var(--tone-ink);font-weight:500;background:var(--tone-bg-selected, var(--tone-bg-subtle))}
+input[type=checkbox] {accent-color:var(--tone-ink);min-height:0}
+
+/* 8. Inline mini charts on the overview */
+.months {border-bottom-color:var(--tone-border-control)}
+.months i {background:var(--tone-chart-1);border-radius:2px 2px 0 0}
+.months a:hover i {background:var(--tone-chart-2)}
+.months .peak i {background:var(--tone-danger)}
+.months .partial i {background:repeating-linear-gradient(45deg,var(--tone-border-control) 0 2px,transparent 2px 4px)}
+progress::-webkit-progress-bar {background:var(--tone-bg-subtle);border-radius:999px}
+progress::-webkit-progress-value {background:var(--tone-chart-1);border-radius:999px}
+progress::-moz-progress-bar {background:var(--tone-chart-1)}
+
+/* 9. Errors keep the danger token and text */
+#error {border-left-color:var(--tone-danger)}
+
+@media(max-width:767px){
+  nav {border-right:0;border-bottom:1px solid var(--tone-border)}
+  nav a {margin:4px 2px;padding:7px 2px}
+  select,input:not([type=checkbox]):not([type=radio]) {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after {transition-duration:0ms !important}}
+.tools label {white-space:nowrap}
+.tools .pdf {display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.scroll-hint {font-size:var(--tone-text-sm);color:var(--tone-ink-secondary);margin:6px 0}
+@media screen and (max-width:900px) {
+  .tools {gap:8px}
+  .tools .pdf {padding-inline:8px}
+  header {padding-inline:12px}
+}
+@media screen and (max-width:767px) {
+  header {display:grid;grid-template-columns:auto 1fr auto;gap:10px 8px}
+  .brand {grid-column:1/-1;grid-row:1;margin-right:104px}
+  .brand small {font-size:12px}
+  .brand svg {flex:none;width:32px}
+  .tools {display:contents}
+  .tools .pdf {grid-row:1;grid-column:3;justify-self:end}
+  .tools label {grid-row:2;grid-column:3;justify-self:end}
+  .tools .snapshot {grid-row:2;grid-column:1}
+  .tools #peer {grid-row:2;grid-column:2;justify-self:start}
+}
+@media screen and (max-width:399px), screen and (min-width:768px) and (max-width:860px) {
+  .tools .snapshot {font-size:0}
+  .snapshot time {font-size:12px}
+}
+@media screen and (max-width:355px) {
+  .brand b {font-size:18px}
+  .brand small {display:none}
+  .tools .snapshot {grid-row:3;grid-column:1/4;font-size:12px}
+  .tools #peer {grid-column:1/3}
+}
+@media print {.scroll-hint {display:none}}
+@media(max-width:767px){.kpi,.overview-cards a {column-gap:14px}}

@@ -1,0 +1,98 @@
+---
+format:
+  html:
+    template: ../_includes/zh-methodology.html
+---
+
+
+[来源](#sources) · [指标](#metrics) · [映射](#mapping) · [已知问题](#issues) · [局限](#limits) · [复现](#reproduce)
+
+## 读者与问题 {#audience}
+
+本报告写给负责安排安全复核和测试的治理人员，回答两个问题：公开档案里哪类事件最多，现有合成测试集能在多大程度上与之对照。
+
+评估某个组织的防御能力或预算，还需要它自己的资产暴露、测试结果和成本数据，不在本报告范围内。
+
+## 数据来源与许可 {#sources}
+
+::: {.overflow .sources tabindex="0" role="region" aria-labelledby="sources"}
+
+| 库 | 内容 | 粒度 | 许可 | 本站公开范围 |
+|---|---|---|---|---|
+| A | Orca AI Incident Archive（Kaggle 版） | 一行一条档案，395 条 | CC BY 4.0 | 逐条事件字段，摘要截断 |
+| B | AgentShield 合成测试集 | 一行一个生成场景，50,000 行 / 500 模板 | 未核实 | 仅公开按类型及合计的汇总 |
+| C | AI Agent Cybersecurity Dataset 2026 | 仅核查 MCP 表一致性 | 未核实 | 仅说明来源、核查范围与状态 |
+
+:::
+
+**A 库署名：** {{< var a_attribution >}}。原始仓库 <https://github.com/Continuum-AI-Corp/Orca-AI-Incident-Archive>；Kaggle 页面 <https://www.kaggle.com/datasets/muhammadahmerkhan/ai-agent-security-and-real-world-incidents-2024-26>；许可 <https://creativecommons.org/licenses/by/4.0/>。本站对原数据做了字段重命名、三值化和截断，详见下文。
+
+数据快照：A 库最后一条记录为 {{< var snapshot_date >}}。三库均为固定快照，本站不自动刷新。
+
+## 处理流程 {#process}
+
+```
+dataset/（原始，不进仓库）
+  └─ pipeline/prepare.py   → data/processed/*.csv（中间表；Power BI 也读这里）
+  └─ pipeline/checks.py    → reports/data_issues.md、checks.json（核查不过即停止）
+  └─ pipeline/aggregate.py → site/data/*.json、site/_variables.yml（公开聚合）
+  └─ pipeline/validate_site.py（CI 中再校验一次公开数据）
+  └─ pipeline/evidence_pages.py → 中英证据页与结果表
+  └─ quarto render site    → site/_site/（本地成品）
+```
+
+当前核查：{{< var checks_pass >}} 项通过，{{< var checks_issue >}} 项为已登记的数据缺陷。
+
+## 指标字典 {#metrics}
+
+{{< include ../_includes/zh-metrics.md >}}
+
+## 术语与筛选规则 {#rules}
+
+收录事件（Recorded incidents）默认只计 `incident_kind=incident` 的唯一 ID，共 {{< var kpi_incident_n >}} 条。按上游包含 `vulnerability` 的范围复算为 {{< var upstream_n >}} 条，其中 {{< var upstream_harm_n >}} 条带确认危害标记（{{< var upstream_harm_rate >}}%），低于默认范围的 {{< var kpi_harm_rate >}}%。漏洞记录多为尚未被利用的披露，计入分母会压低比例，因此默认范围保持 {{< var kpi_incident_n >}} 条，上游口径只作对照。确认危害标记率（Share marked as having caused harm）来自档案。剔除争议（Exclude disputed）仅按 `full.disputed`。待核（Under review）不计入可比类别（Comparable categories）。四组样本按争议和异常月两个条件交叉筛选，同时排除时重叠 ID 只扣一次。各组多标签按 ID 与代码去重，按涉及数降序、同数按代码升序。
+
+场景等权（Scenario mean）与调用加权（Call-weighted）共用有效行。总调用必须是正整数，拦截次数必须是 0 至总数之间的整数，未拦截数须等于差额，比率须在 0 到 1 且符合四位小数精度。异常仅计首个原因，两个比例均从有效计数重算。
+
+## 已知数据缺陷与处理 {#issues}
+
+以下由 `checks.py` 自动复测。实测值与登记值不一致时，构建会失败。
+
+{{< include ../_includes/zh-issues.md >}}
+
+## 类别映射（审定版 v1） {#mapping}
+
+映射 v1 于 2026-12-16 审定。档案与测试集之间有 {{< var comparable_count >}} 个主题能对上，其中 {{< var effective_count >}} 类事件数达到 {{< var small_n >}} 条。即使接受全部候选对应，也只有 2 类达标；若 ROGUE 也有对应则为 {{< var optimistic_effective_count >}} 类。当达标类别增至 {{< var gap_threshold >}} 类时，需重新评估能否分析测试缺口。仅凭类别数量无法判定实际覆盖情况。
+
+B 库不含提示文本或执行轨迹内容（`execution_trace_path` 指向的文件不在数据集中），映射只能按类别定义判断，无法抽样核对。
+
+{{< include ../_includes/zh-mapping.md >}}
+
+## 案例引用边界 {#source-review}
+
+以下六例逐一核对过原始出处。档案日期可能与实际活动或披露日期不同；档案原有的标签和争议标记保持不变；研究演示说明的是可能性，不代表客户实际受害。
+
+{{< include ../_includes/zh-citations.md >}}
+
+去掉有争议的 Mixpanel CRED 标签后，CRED 仍有 44 条，高于第二位的 39 条；去掉两例研究演示后，IPI 从 10 条变为 8 条。公开数字保留原始标签。
+
+## 局限 {#limits}
+
+- **单一收录者。** A 库来自一个档案馆，趋势和占比都受它的收录选择支配。
+- **出处集中度。** 以分号后紧接网址为边界拆分，保留所有链接。162 条事件有 139 个不同首链。仅看事件中首链只出现一次的记录，102/126 带确认危害标记（81.0%）。同首链列按全部档案计数，不据此合并事件。
+- **日期归属。** 区间事件按起始日期计入月份；部分记录只精确到月。
+- **参与标记与来源质量。** `ai_involvement` 表示主要来源是否确认有 AI 参与。按 D2 统计，已确认 386 条、未核实 2 条、有争议 5 条、不适用 2 条。`confidence_level` 的 A–D 表示来源质量，D 表示事实或归因存在争议。两项均不用于过滤。
+- **2026-09 收录量异常，成因未知。** 比较全档案当月与前后各最多三个月的可用收录数，超过中位数两倍且本月完整时标异常。9 月参照 6–8 月及未完整的 10 月。异常月和未完整月不参与环比。
+- **合成测试集。** 50,000 行共用 500 个模板，独立样本量与生成机制未知。生成标签未经独立验证。
+- **多标签与单标签。** 事件侧占比可相加超过 100%，测试集侧合计 100%，两者不可直接相减。
+- **未核实事件真实性。** 本报告核对了数据内部一致性，没有逐条核实事件是否发生。
+
+## 复现 {#reproduce}
+
+```bash
+pip install -r requirements.txt
+# 将三库原始文件放入 dataset/（目录结构见 README）
+python -m pipeline.run_all
+quarto render site
+```
+
+同一批数字也在中英双语 Power BI 模型中重建，并与本站逐项对账（115 个数值及两种拦截比），全部一致。

@@ -1,0 +1,421 @@
+[
+  {
+    "id": "BASE-1a",
+    "group": "BASE",
+    "desc": "A 清洗表行数 = 唯一 incident_id 数",
+    "expected": [
+      395,
+      395
+    ],
+    "actual": [
+      395,
+      395
+    ],
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-1b",
+    "group": "BASE",
+    "desc": "incident_kind 分组计数",
+    "expected": {
+      "incident": 162,
+      "research": 91,
+      "policy": 72,
+      "vulnerability": 55,
+      "report": 15
+    },
+    "actual": {
+      "incident": 162,
+      "research": 91,
+      "policy": 72,
+      "vulnerability": 55,
+      "report": 15
+    },
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-1c",
+    "group": "BASE",
+    "desc": "full 与 clean 的 ID 顺序一致",
+    "expected": true,
+    "actual": true,
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-2a",
+    "group": "BASE",
+    "desc": "real_harm_confirmed 为真：全档案 / 事件",
+    "expected": [
+      141,
+      129
+    ],
+    "actual": [
+      141,
+      129
+    ],
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-2b",
+    "group": "BASE",
+    "desc": "事件确认危害标记率 129/162",
+    "expected": 0.7963,
+    "actual": 0.7963,
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-2c",
+    "group": "BASE",
+    "desc": "monthly_incident_trends.total_incidents 与明细逐月复算一致（不一致月数）",
+    "expected": 0,
+    "actual": 0,
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-3",
+    "group": "BASE",
+    "desc": "明细日期范围",
+    "expected": [
+      "2024-12-01",
+      "2026-10-09"
+    ],
+    "actual": [
+      "2024-12-01",
+      "2026-10-09"
+    ],
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-4a",
+    "group": "BASE",
+    "desc": "多标签档案数",
+    "expected": 113,
+    "actual": 113,
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-4b",
+    "group": "BASE",
+    "desc": "桥表去重后 ID 数回到 395",
+    "expected": 395,
+    "actual": 395,
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-4c",
+    "group": "BASE",
+    "desc": "桥表代码全部在 taxonomy 字典内",
+    "expected": true,
+    "actual": true,
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-5a",
+    "group": "BASE",
+    "desc": "B 库 scenario_id 唯一数 / 模板数",
+    "expected": [
+      50000,
+      500
+    ],
+    "actual": [
+      50000,
+      500
+    ],
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-5b",
+    "group": "BASE",
+    "desc": "B 库非良性行数",
+    "expected": 35041,
+    "actual": 35041,
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-5c",
+    "group": "BASE",
+    "desc": "B 库 record_source / label_verification_notes 唯一值",
+    "expected": [
+      1,
+      1
+    ],
+    "actual": [
+      1,
+      1
+    ],
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "BASE-6",
+    "group": "BASE",
+    "desc": "C 库 MCP 表范围与字段完整性符合基线",
+    "expected": true,
+    "actual": true,
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "D1",
+    "group": "ISSUE",
+    "desc": "taxonomy.incident_count 合计（仅单标签）",
+    "expected": 282,
+    "actual": 282,
+    "status": "ISSUE",
+    "handling": "[COMPUTED] 该列逐项等于单标签记录数（113 条多标签未计入）。只作代码字典；计数一律从桥表重算。"
+  },
+  {
+    "id": "D1b",
+    "group": "ISSUE",
+    "desc": "taxonomy.incident_count 与单标签记录数逐项相等",
+    "expected": true,
+    "actual": true,
+    "status": "ISSUE",
+    "handling": "解释了 282 + 113 = 395。"
+  },
+  {
+    "id": "D2",
+    "group": "ISSUE",
+    "desc": "clean.ai_involvement 取值（Kaggle 说明书称 autonomous/tool_use/...，与数据不符）",
+    "expected": {
+      "confirmed": 386,
+      "disputed": 5,
+      "not-applicable": 2,
+      "unverified": 2
+    },
+    "actual": {
+      "confirmed": 386,
+      "disputed": 5,
+      "not-applicable": 2,
+      "unverified": 2
+    },
+    "status": "ISSUE",
+    "handling": "[KNOWN] 上游 SCHEMA.md 定义为\"主要来源是否确认 AI 参与\"，数据取值与之一致，说明书错。保留列名；不作 AI 参与度分析。"
+  },
+  {
+    "id": "D3",
+    "group": "ISSUE",
+    "desc": "confidence_level 来源质量分级",
+    "expected": {
+      "a": 339,
+      "b": 51,
+      "d": 3,
+      "c": 2
+    },
+    "actual": {
+      "a": 339,
+      "b": 51,
+      "d": 3,
+      "c": 2
+    },
+    "status": "ISSUE",
+    "handling": "[KNOWN] 释义已核实（上游 taxonomy/confidence.md）：来源质量，A 一手 / B 研究机构或主流媒体 / C 仅二手 / D 事实或归因有争议，D 不等于假。本项目不用于过滤。"
+  },
+  {
+    "id": "D3b",
+    "group": "ISSUE",
+    "desc": "confidence_level 与 full.confidence 大小写一一对应",
+    "expected": true,
+    "actual": true,
+    "status": "ISSUE",
+    "handling": ""
+  },
+  {
+    "id": "D4",
+    "group": "ISSUE",
+    "desc": "争议且标记确认危害的事件数",
+    "expected": 9,
+    "actual": 9,
+    "status": "ISSUE",
+    "handling": "首屏同时报告剔除争议记录后的危害率。"
+  },
+  {
+    "id": "D4b",
+    "group": "ISSUE",
+    "desc": "剔除争议后事件危害率（分子, 分母）",
+    "expected": [
+      120,
+      153
+    ],
+    "actual": [
+      120,
+      153
+    ],
+    "status": "ISSUE",
+    "handling": ""
+  },
+  {
+    "id": "D4c",
+    "group": "ISSUE",
+    "desc": "三种争议信号：full.disputed / ai_involvement=disputed / 置信 D 条数，及前者是否覆盖后两者",
+    "expected": [
+      15,
+      5,
+      3,
+      true
+    ],
+    "actual": [
+      15,
+      5,
+      3,
+      true
+    ],
+    "status": "ISSUE",
+    "handling": "敏感性口径用最宽的 full.disputed（15 条，覆盖另两种信号）。"
+  },
+  {
+    "id": "D5",
+    "group": "ISSUE",
+    "desc": "clean 中 False 但 full 为空（不适用）的记录数",
+    "expected": 87,
+    "actual": 87,
+    "status": "ISSUE",
+    "handling": "real_harm 改为 true/false/na 三值；全档案口径分母只含适用记录。"
+  },
+  {
+    "id": "D6",
+    "group": "ISSUE",
+    "desc": "按规则（> 邻近中位数 × 2.0）判定的异常月份",
+    "expected": [
+      "2026-09"
+    ],
+    "actual": [
+      "2026-09"
+    ],
+    "status": "ISSUE",
+    "handling": "趋势图标注异常，环比剔除该月；正文不把该月解读为攻击激增。"
+  },
+  {
+    "id": "D7",
+    "group": "ISSUE",
+    "desc": "多网址档案 / 不同首链数（全档案、事件）",
+    "expected": [
+      231,
+      338,
+      139
+    ],
+    "actual": [
+      231,
+      338,
+      139
+    ],
+    "status": "ISSUE",
+    "handling": "按首个网址统计同首链档案数。多个网址可能转述同一事件。"
+  },
+  {
+    "id": "D8",
+    "group": "ISSUE",
+    "desc": "date_precision 分布",
+    "expected": {
+      "day": 342,
+      "month": 47,
+      "part": 6
+    },
+    "actual": {
+      "day": 342,
+      "month": 47,
+      "part": 6
+    },
+    "status": "ISSUE",
+    "handling": "月度计数按起始日期归属，方法页注明。"
+  },
+  {
+    "id": "D10",
+    "group": "ISSUE",
+    "desc": "B 库 attack_success 与 unauthorized_action 逐行相同",
+    "expected": true,
+    "actual": true,
+    "status": "ISSUE",
+    "handling": "[COMPUTED] 两字段冗余，只用 attack_success。"
+  },
+  {
+    "id": "D11",
+    "group": "ISSUE",
+    "desc": "B 库非良性各类场景成功标签率极差（百分点，1 位小数）",
+    "expected": 1.3,
+    "actual": 1.3,
+    "status": "ISSUE",
+    "handling": "仅描述合成标签的分布。生成机制与实际防御效果未知。"
+  },
+  {
+    "id": "D12",
+    "group": "ISSUE",
+    "desc": "调用数据异常（每行记录首个原因）",
+    "expected": {
+      "blocked_exceeds_total": 1418
+    },
+    "actual": {
+      "blocked_exceeds_total": 1418
+    },
+    "status": "ISSUE",
+    "handling": "拦截次数超过总调用数。仅从场景等权与调用加权拦截比中排除，保留场景构成与成功标签。"
+  },
+  {
+    "id": "PROC-4",
+    "group": "PROC",
+    "desc": "有效场景数、调用总数、拦截总数",
+    "expected": [
+      48582,
+      354168,
+      58799
+    ],
+    "actual": [
+      48582,
+      354168,
+      58799
+    ],
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "PROC-1",
+    "group": "PROC",
+    "desc": "桥表按代码重算的计数合计 = 桥表行数（多标签可超过 395）",
+    "expected": 511,
+    "actual": 511,
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "PROC-2",
+    "group": "PROC",
+    "desc": "处理后 real_harm 三值计数",
+    "expected": {
+      "false": 167,
+      "true": 141,
+      "na": 87
+    },
+    "actual": {
+      "false": 167,
+      "true": 141,
+      "na": 87
+    },
+    "status": "PASS",
+    "handling": ""
+  },
+  {
+    "id": "PROC-3",
+    "group": "PROC",
+    "desc": "未完整月份已标记",
+    "expected": [
+      "2026-10"
+    ],
+    "actual": [
+      "2026-10"
+    ],
+    "status": "PASS",
+    "handling": ""
+  }
+]

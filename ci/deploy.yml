@@ -1,0 +1,70 @@
+# 推送到 main 时：校验公开聚合数据 → 渲染 Quarto → 部署到 GitHub Pages
+# CI 不接触原始数据（不进仓库）；原始数据核查在本地 `python -m pipeline.run_all` 完成，
+# 仅提交 reports/checks.json 与公开快照。
+name: deploy-pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 校验公开数据与核查记录
+        run: python -m pipeline.validate_site
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.6.42
+
+      - name: 渲染站点
+        run: |
+          python -m pipeline.evidence_pages
+          python -m pipeline.dashboard_pages
+          quarto render site
+          for lang in en zh; do
+            for page in index dashboard evidence methodology; do
+              test -s "site/_site/$lang/$page.html"
+            done
+            cmp "site/downloads/Bartizane-$lang.pdf" "site/_site/downloads/Bartizane-$lang.pdf"
+          done
+          diff -qr site/data site/_site/data
+          diff -qr site/assets site/_site/assets
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/_site
+
+  deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,78 @@
+---
+lang: en
+format:
+  html:
+    template: ../_includes/en-methodology.html
+---
+
+[Sources](#sources) · [Metrics](#metrics) · [Mapping](#mapping) · [Issues](#issues) · [Limits](#limits) · [Reproduce](#reproduce)
+
+## Who should use this report? {#audience}
+
+This report is for security governance leads who decide what to review and test next. It shows which kinds of incidents a public archive records most often and how far a synthetic test set can be compared with them. Judging a specific organization's defenses or budget would also need its own exposure, test and cost data.
+
+## Sources and licensing {#sources}
+
+::: {.overflow .sources tabindex="0" role="region" aria-labelledby="sources"}
+
+| Dataset | Source | Unit | License | Public scope |
+|---|---|---|---|---|
+| A | Orca AI Incident Archive | 395 records | CC BY 4.0 | Incident fields and shortened summaries |
+| B | AgentShield | 50,000 synthetic scenarios across 500 templates | Unverified | Aggregates by type and totals |
+| C | AI Agent Cybersecurity Dataset 2026 | MCP table consistency check | Unverified | Source, scope and check status only |
+
+:::
+
+Continuum AI Corp · Orca AI Incident Archive · [Original repository](https://github.com/Continuum-AI-Corp/Orca-AI-Incident-Archive) · [Kaggle snapshot](https://www.kaggle.com/datasets/muhammadahmerkhan/ai-agent-security-and-real-world-incidents-2024-26) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We renamed fields, distinguished inapplicable harm labels and shortened summaries to 280 characters. The latest record is dated {{< var snapshot_date >}}. All inputs are fixed snapshots.
+
+## Processing {#process}
+
+Validate raw inputs, prepare local tables, aggregate the public snapshot, check its consistency and render both languages. The build stops on unexpected changes. {{< var checks_pass >}} checks passed and {{< var checks_issue >}} documented issues matched the snapshot.
+
+## Metric dictionary {#metrics}
+
+{{< include ../_includes/en-metrics.md >}}
+
+## Sample rules {#rules}
+
+The default counts {{< var kpi_incident_n >}} distinct incident IDs. Including vulnerabilities as in the wider source definition yields {{< var upstream_n >}}, of which {{< var upstream_harm_n >}} carry the harm label ({{< var upstream_harm_rate >}}%, against {{< var kpi_harm_rate >}}% by default). Most vulnerability records are disclosures not yet exploited, so including them lowers the share. The default stays at {{< var kpi_incident_n >}}; the wider count is shown for comparison only. Harm is the archive label. Use full.disputed and unusual months independently or together, removing each ID once. Deduplicate ID–category pairs. Rank by count, then code in ascending order. Exclude mappings under review from comparable counts.
+
+Both blocked fractions require positive integer calls, integer blocked counts between zero and total, the correct remaining count, and a fraction in [0,1] consistent to four decimal places. Log the first failure and recompute from valid counts.
+
+## Known issues {#issues}
+
+{{< include ../_includes/en-issues.md >}}
+
+## Approved mapping · v1 {#mapping}
+
+Mapping v1 was approved on 2026-12-16. {{< var comparable_count >}} themes line up between the archive and the test set, and {{< var effective_count >}} of them have at least {{< var small_n >}} incidents. Even if every proposed test-set match were accepted, two categories would qualify; a new ROGUE match would make it {{< var optimistic_effective_count >}}. Once {{< var gap_threshold >}} categories qualify, reassess whether a gap analysis is feasible. The count alone cannot establish test coverage. The test set has no prompts or execution traces, so categories are matched by definition only.
+
+{{< include ../_includes/en-mapping.md >}}
+
+## Source review {#source-review}
+
+Six cases were checked against their sources. Archive dates can differ from when the activity happened or was disclosed. The archive's own labels and dispute flags are kept as published, and research demonstrations show what is possible rather than harm to customers.
+
+{{< include ../_includes/en-citations.md >}}
+
+Dropping the disputed Mixpanel CRED label leaves 44 CRED incidents, still ahead of the runner-up at 39. Leaving out the two demonstrations takes IPI from 10 to 8. The published counts keep the original labels.
+
+## Limits {#limits}
+
+- One archive selects the records. Its counts cannot establish real-world frequency. Multi-label involvement and single-label composition have different denominators.
+- Split URL lists at semicolons before URLs. The 162 incidents have 139 distinct first URLs. Among incidents whose first URL occurs once, 102/126 (81.0%) carry the harm label. Case counts use the full archive. Shared URLs alone do not merge events.
+- Use the start date, sometimes only precise to a month. Flag complete months above twice the median of up to three available months on either side. September 2026 uses June–August and incomplete October. The cause is unknown. Skip unusual and partial months in monthly changes.
+- The source confirms AI involvement for 386 records. Two are unverified, five disputed and two inapplicable. Neither this field nor source quality grades filter the sample.
+- Synthetic labels lack independent verification. Template reuse leaves effective sample size and the generation mechanism unknown.
+
+## Reproduce {#reproduce}
+
+Place the three inputs under dataset/ as described in the README.
+
+```bash
+pip install -r requirements.txt
+python -m pipeline.run_all
+quarto render site
+```
+
+The figures were also rebuilt in a bilingual Power BI model and reconciled against this site on 115 values, plus both blocked-call ratios.

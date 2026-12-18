@@ -1,0 +1,45 @@
+# 由 pipeline/aggregate.py 生成，勿手改
+top_cat_code: "CRED"
+top_cat_name: "Credential & Secret Theft"
+top_cat_share: 27.8
+b_success_min: 8.3
+b_success_max: 9.6
+b_success_range: 1.3
+b_types_n: 8
+kpi_archive_n: 395
+kpi_incident_n: 162
+kpi_incident_harm_n: 129
+kpi_harm_rate: 79.6
+kpi_disputed_incident_n: 9
+kpi_harm_rate_excl_disputed: 78.4
+kpi_harm_n_excl_disputed: 120
+kpi_incident_n_excl_disputed: 153
+kpi_archive_harm_n: 141
+kpi_archive_applicable_n: 308
+kpi_archive_harm_rate_applicable: 45.8
+kpi_date_min: "2024-12-01"
+kpi_date_max: "2026-10-09"
+harm_rate_delta: 1.2
+comparable_count: 3
+comparable_codes: "CRED、EXFIL、IPI"
+effective_count: 2
+effective_codes: "CRED、IPI"
+optimistic_count: 6
+optimistic_effective_count: 3
+small_n: 10
+gap_threshold: 6
+comp_mode_label: "测试集构成与事件类型对照"
+anomaly_month: "2026-09"
+anomaly_n: 80
+anomaly_ratio: 2.9
+anomaly_share: 20.3
+snapshot_date: "2026-10-09"
+build_time: "2026-12-18 01:46 UTC"
+checks_pass: 18
+checks_issue: 15
+a_attribution: "Continuum AI Corp — Orca AI Incident Archive；Kaggle 版本 “AI Agent Security & Real-World Incidents (2024–2026)”；CC BY 4.0"
+upstream_n: 217
+upstream_harm_n: 136
+upstream_harm_rate: 62.7
+cred_with_supply: 18
+cred_only: 17

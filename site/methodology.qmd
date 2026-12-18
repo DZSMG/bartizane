@@ -1,0 +1,14 @@
+---
+format:
+  html:
+    template: _includes/entry.html
+---
+
+<!-- 2026-12-18: English is the default locale. The root page forwards to en/ without a language prompt;
+     switch language with the top-right control on every report page. -->
+
+[Open the report](en/methodology.html)
+
+```{=html}
+<script>location.replace("en/methodology.html"+location.search+location.hash)</script>
+```
