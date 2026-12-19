@@ -6,7 +6,7 @@ Bartizane 是一份交互式数据报告，研究公开记录的 AI 智能体安
 
 **如果安全团队只能先复核少数几类 AI 智能体事件，应该从哪类开始？现有的合成测试数据能否支撑这个选择？**
 
-[查看中文报告](https://dzsmg.github.io/bartizane/zh/index.html)（部署后可用） · [中文 PDF](site/downloads/Bartizane-zh.pdf) · [本地运行](#本地运行)
+[查看中文报告](https://dzsmg.github.io/bartizane/zh/index.html) · [中文 PDF](site/downloads/Bartizane-zh.pdf) · [Power BI 模型](powerbi/README.zh-CN.md) · [本地运行](#本地运行)
 
 ![中文看板演示。按 2026 年 9 月和凭据窃取筛选，事件从 162 条缩小到 32 条、再到 9 条，展开案例核对出处后重置筛选。](reports/portfolio/demo-zh.gif)
 
@@ -27,7 +27,9 @@ Bartizane 是一份交互式数据报告，研究公开记录的 AI 智能体安
 
 [总览截图](reports/powerbi/overview-zh.jpg) · [类别截图](reports/powerbi/categories-zh.jpg) · [模型关系图](reports/powerbi/model-zh.png)
 
-模型包含 9 张表和 33 个 DAX 度量值。凭据窃取与间接提示注入两类在桥表中有 55 条关联，按事件 ID 去重后为 53 条事件。PBIX 和原始导出仅保留在本地。
+凭据窃取涉及 45 条事件，间接提示注入涉及 10 条。其中 2 条同时属于这两类，因此同时选中两类时，共有 **53 条不同事件**。[建模说明](powerbi/README.zh-CN.md)展示了如何通过类别桥表去重。
+
+可查看[9 张表、3 条关系及 Power Query 转换步骤](powerbi/model.bim)，或直接阅读[全部 33 个 DAX 度量值](powerbi/measures.dax)。完整 Power BI 工程和数据导出文件仅保留在本地。
 
 ## 研究范围
 

@@ -6,7 +6,7 @@ Bartizane is an interactive report on publicly documented AI agent security inci
 
 **Which types of incidents should a security team review first if time is limited? Does synthetic test data support that choice?**
 
-[View the English report](https://dzsmg.github.io/bartizane/en/index.html) (available after deployment) · [English PDF](site/downloads/Bartizane-en.pdf) · [Run locally](#run-locally)
+[View the English report](https://dzsmg.github.io/bartizane/en/index.html) · [English PDF](site/downloads/Bartizane-en.pdf) · [Power BI model](powerbi/README.md) · [Run locally](#run-locally)
 
 ![English dashboard demo. Filtering by September 2026 and credential theft narrows 162 incidents to 32, then 9. A reviewer opens a case, checks its source and resets the filters.](reports/portfolio/demo-en.gif)
 
@@ -27,7 +27,9 @@ The site opens in English and offers four pages in each language. Use the top ri
 
 [Overview](reports/powerbi/overview-en.jpg) · [Categories](reports/powerbi/categories-en.jpg) · [Model relationships](reports/powerbi/model-en.png)
 
-The model uses 9 tables and 33 DAX measures. The category bridge links 55 labels to 53 distinct incidents for CRED and IPI combined. The screenshots show the English report in a Chinese desktop interface. The PBIX and raw exports stay private.
+Credential theft and indirect prompt injection account for 45 and 10 incidents respectively. Two incidents carry both labels, so selecting both categories returns **53 distinct incidents**. The [model guide](powerbi/README.md) shows how the category bridge handles this overlap.
+
+Explore the [9 tables, 3 relationships and Power Query transformations](powerbi/model.bim) or inspect all [33 DAX measures](powerbi/measures.dax). The screenshots show the English report in a Chinese desktop interface. The full Power BI project and data exports stay private.
 
 ## Research scope
 

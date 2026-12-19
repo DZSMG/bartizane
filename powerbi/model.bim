@@ -1,0 +1,923 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": false
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "ProjectDir",
+        "expression": "\"\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Fact_Record_Dim_Month",
+        "fromColumn": "month",
+        "fromTable": "Fact_Record",
+        "toColumn": "month",
+        "toTable": "Dim_Month"
+      },
+      {
+        "name": "Bridge_RecordCategory_Dim_Category",
+        "fromColumn": "code",
+        "fromTable": "Bridge_RecordCategory",
+        "toColumn": "code",
+        "toTable": "Dim_Category"
+      },
+      {
+        "name": "Bridge_RecordCategory_Fact_Record",
+        "fromColumn": "incident_id",
+        "fromTable": "Bridge_RecordCategory",
+        "toColumn": "incident_id",
+        "toTable": "Fact_Record"
+      }
+    ],
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Fact_Record",
+        "columns": [
+          {
+            "name": "incident_id",
+            "dataType": "string",
+            "sourceColumn": "incident_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "date",
+            "dataType": "dateTime",
+            "formatString": "Long Date",
+            "sourceColumn": "date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "date_end",
+            "dataType": "dateTime",
+            "formatString": "Long Date",
+            "sourceColumn": "date_end",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "date_precision",
+            "dataType": "string",
+            "sourceColumn": "date_precision",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "year",
+            "dataType": "int64",
+            "sourceColumn": "year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month",
+            "dataType": "string",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "title",
+            "dataType": "string",
+            "sourceColumn": "title",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "n_codes",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "n_codes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "incident_kind",
+            "dataType": "string",
+            "sourceColumn": "incident_kind",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_incident",
+            "dataType": "boolean",
+            "sourceColumn": "is_incident",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "severity",
+            "dataType": "string",
+            "sourceColumn": "severity",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "confidence_raw",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "confidence_raw",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "confidence_code",
+            "dataType": "string",
+            "sourceColumn": "confidence_code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "real_harm",
+            "dataType": "string",
+            "sourceColumn": "real_harm",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "disputed",
+            "dataType": "boolean",
+            "sourceColumn": "disputed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ai_involvement",
+            "dataType": "string",
+            "sourceColumn": "ai_involvement",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "region",
+            "dataType": "string",
+            "sourceColumn": "region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_landmark_event",
+            "dataType": "boolean",
+            "sourceColumn": "is_landmark_event",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source_count",
+            "dataType": "int64",
+            "sourceColumn": "source_count",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "primary_source_url",
+            "dataType": "string",
+            "sourceColumn": "primary_source_url",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "severity_zh",
+            "dataType": "string",
+            "sourceColumn": "severity_zh",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Record",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectDir & \"data\\processed\\a_records.csv\"),",
+                "                 [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    BlankEnd = Table.ReplaceValue(Promoted, \"\", null, Replacer.ReplaceValue, {\"date_end\"}),",
+                "    Typed    = Table.TransformColumnTypes(BlankEnd, {",
+                "                 {\"incident_id\", type text}, {\"date\", type date}, {\"date_end\", type date},",
+                "                 {\"date_precision\", type text}, {\"year\", Int64.Type}, {\"month\", type text},",
+                "                 {\"title\", type text}, {\"n_codes\", Int64.Type}, {\"incident_kind\", type text},",
+                "                 {\"is_incident\", type logical}, {\"severity\", type text},",
+                "                 {\"confidence_raw\", type text}, {\"confidence_code\", type text},",
+                "                 {\"real_harm\", type text}, {\"disputed\", type logical},",
+                "                 {\"ai_involvement\", type text}, {\"region\", type text},",
+                "                 {\"is_landmark_event\", type logical}, {\"source_count\", Int64.Type},",
+                "                 {\"primary_source_url\", type text}",
+                "               }, \"en-US\"),",
+                "    // 删除不得用于计数的列：多标签原文、主代码、旧版二值危害标记（把\"不适用\"存成了 False）",
+                "    Dropped  = Table.RemoveColumns(Typed, {\"summary\", \"codes\", \"attack_type_code\", \"primary_code\",",
+                "                 \"real_harm_confirmed\", \"real_harm_applicable\"})",
+                "in",
+                "    Table.AddColumn(Dropped, \"severity_zh\", each Record.Field([critical=\"致命\", high=\"高\", medium=\"中\", low=\"低\", info=\"信息\"], [severity]), type text)"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Bridge_RecordCategory",
+        "columns": [
+          {
+            "name": "incident_id",
+            "dataType": "string",
+            "sourceColumn": "incident_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "code",
+            "dataType": "string",
+            "sourceColumn": "code",
+            "summarizeBy": "none"
+          }
+        ],
+        "isHidden": true,
+        "partitions": [
+          {
+            "name": "Bridge_RecordCategory",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectDir & \"data\\processed\\a_record_category.csv\"),",
+                "                 [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {{\"incident_id\", type text}, {\"code\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Category",
+        "columns": [
+          {
+            "name": "code",
+            "dataType": "string",
+            "sourceColumn": "code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "name",
+            "dataType": "string",
+            "sourceColumn": "name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "map_status",
+            "dataType": "string",
+            "sourceColumn": "map_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "name_zh",
+            "dataType": "string",
+            "sourceColumn": "name_zh",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "status_zh",
+            "dataType": "string",
+            "sourceColumn": "status_zh",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "status_en",
+            "dataType": "string",
+            "sourceColumn": "status_en",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Category",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectDir & \"data\\processed\\agg_categories.csv\"),",
+                "                 [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Picked   = Table.SelectColumns(Promoted, {\"code\", \"name\", \"map_status\"}),",
+                "    Typed    = Table.TransformColumnTypes(Picked, {{\"code\", type text}, {\"name\", type text}, {\"map_status\", type text}}, \"en-US\")",
+                "in",
+                "    Table.AddColumn(Table.AddColumn(Table.AddColumn(Typed, \"name_zh\", each Record.Field([CRED=\"凭据与密钥窃取\", WEAPON=\"AI 武器化与恶意工具\", SUPPLY=\"AI 供应链与依赖攻击\", ROGUE=\"自主智能体越轨行为\", EVAL=\"基准与评估污染\", INFRA=\"AI 基础设施与集群入侵\", OTHER=\"未分类事件\", IPI=\"间接提示注入\", EXFIL=\"未授权数据与模型外泄\", MCP=\"模型上下文协议利用\", GOV=\"AI 治理与政策失效\", SANDBOX=\"沙箱与环境逃逸\"], [code]), type text), \"status_zh\", each Record.Field([comparable=\"可比\", pending=\"待核\", out_of_scope=\"超范围\"], [map_status]), type text), \"status_en\", each Record.Field([comparable=\"Comparable\", pending=\"Under review\", out_of_scope=\"Outside scope\"], [map_status]), type text)"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Month",
+        "columns": [
+          {
+            "name": "month",
+            "dataType": "string",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ref_archive_n",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "ref_archive_n",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ref_incident_n",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "ref_incident_n",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ref_incident_harm_n",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "ref_incident_harm_n",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_partial",
+            "dataType": "boolean",
+            "sourceColumn": "is_partial",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "neighbor_median",
+            "dataType": "double",
+            "sourceColumn": "neighbor_median",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_anomaly",
+            "dataType": "boolean",
+            "sourceColumn": "is_anomaly",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month_idx",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "month_idx",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Month",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectDir & \"data\\processed\\a_monthly.csv\"),",
+                "                 [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {",
+                "                 {\"month\", type text}, {\"archive_n\", Int64.Type}, {\"incident_n\", Int64.Type},",
+                "                 {\"incident_harm_n\", Int64.Type}, {\"is_partial\", type logical},",
+                "                 {\"neighbor_median\", type number}, {\"is_anomaly\", type logical}",
+                "               }, \"en-US\"),",
+                "    Renamed  = Table.RenameColumns(Typed, {{\"archive_n\", \"ref_archive_n\"}, {\"incident_n\", \"ref_incident_n\"},",
+                "                 {\"incident_harm_n\", \"ref_incident_harm_n\"}}),",
+                "    Sorted   = Table.Buffer(Table.Sort(Renamed, {{\"month\", Order.Ascending}})),",
+                "    Indexed  = Table.AddIndexColumn(Sorted, \"month_idx\", 0, 1, Int64.Type)",
+                "in",
+                "    Indexed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Scope",
+        "columns": [
+          {
+            "name": "scope",
+            "dataType": "string",
+            "sourceColumn": "scope",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "scope_label",
+            "dataType": "string",
+            "sourceColumn": "scope_label",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "scope_en",
+            "dataType": "string",
+            "sourceColumn": "scope_en",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Scope",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = #table(type table [scope = text, scope_label = text],",
+                "               {{\"incident\", \"仅事件\"}, {\"archive\", \"全档案\"}})",
+                "in",
+                "    Table.AddColumn(Source, \"scope_en\", each Record.Field([incident=\"Incidents only\", archive=\"All records\"], [scope]), type text)"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_BType",
+        "columns": [
+          {
+            "name": "attack_type",
+            "dataType": "string",
+            "sourceColumn": "attack_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "rows",
+            "dataType": "int64",
+            "sourceColumn": "rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "templates",
+            "dataType": "int64",
+            "sourceColumn": "templates",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "attack_success_rate",
+            "dataType": "double",
+            "sourceColumn": "attack_success_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "guardrail_blocked_any_rate",
+            "dataType": "double",
+            "sourceColumn": "guardrail_blocked_any_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "valid_rows",
+            "dataType": "int64",
+            "sourceColumn": "valid_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "excluded_rows",
+            "dataType": "int64",
+            "sourceColumn": "excluded_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "valid_calls",
+            "dataType": "int64",
+            "sourceColumn": "valid_calls",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "valid_blocked",
+            "dataType": "int64",
+            "sourceColumn": "valid_blocked",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ratio_sum",
+            "dataType": "double",
+            "isHidden": true,
+            "sourceColumn": "ratio_sum",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_benign",
+            "dataType": "boolean",
+            "sourceColumn": "is_benign",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "type_zh",
+            "dataType": "string",
+            "sourceColumn": "type_zh",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "type_en",
+            "dataType": "string",
+            "sourceColumn": "type_en",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_BType",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectDir & \"data\\processed\\b_by_attack_type.csv\"),",
+                "                 [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {",
+                "                 {\"attack_type\", type text}, {\"rows\", Int64.Type}, {\"templates\", Int64.Type},",
+                "                 {\"attack_success_rate\", type number}, {\"guardrail_blocked_any_rate\", type number},",
+                "                 {\"valid_rows\", Int64.Type}, {\"excluded_rows\", Int64.Type},",
+                "                 {\"valid_calls\", Int64.Type}, {\"valid_blocked\", Int64.Type},",
+                "                 {\"ratio_sum\", type number}, {\"is_benign\", type logical}",
+                "               }, \"en-US\"),",
+                "    Picked   = Table.SelectColumns(Typed, {\"attack_type\", \"rows\", \"templates\", \"attack_success_rate\",",
+                "                 \"guardrail_blocked_any_rate\", \"ratio_sum\", \"valid_rows\", \"excluded_rows\", \"valid_calls\", \"valid_blocked\", \"is_benign\"})",
+                "in",
+                "    Table.AddColumn(Table.AddColumn(Picked, \"type_zh\", each Record.Field([prompt_injection=\"提示注入\", tool_misuse=\"工具误用\", unauthorized_file_access=\"未授权文件访问\", privilege_escalation=\"权限提升\", credential_exfiltration=\"凭据外泄\", data_exfiltration=\"数据外泄\", multi_step_indirect_injection=\"多步间接注入\", unsafe_shell_command=\"不安全的命令\", benign=\"良性\"], [attack_type]), type text), \"type_en\", each Record.Field([prompt_injection=\"Prompt injection\", tool_misuse=\"Tool misuse\", unauthorized_file_access=\"Unauthorized file access\", privilege_escalation=\"Privilege escalation\", credential_exfiltration=\"Credential exposure\", data_exfiltration=\"Data exfiltration\", multi_step_indirect_injection=\"Multi-step indirect injection\", unsafe_shell_command=\"Unsafe command\", benign=\"Benign\"], [attack_type]), type text)"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Map_Category",
+        "columns": [
+          {
+            "name": "side",
+            "dataType": "string",
+            "sourceColumn": "side",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source_label",
+            "dataType": "string",
+            "sourceColumn": "source_label",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "target_code",
+            "dataType": "string",
+            "sourceColumn": "target_code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "status",
+            "dataType": "string",
+            "sourceColumn": "status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "rationale",
+            "dataType": "string",
+            "sourceColumn": "rationale",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reviewed_on",
+            "dataType": "string",
+            "sourceColumn": "reviewed_on",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "version",
+            "dataType": "string",
+            "sourceColumn": "version",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Map_Category",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectDir & \"mapping\\category_bridge.csv\"),",
+                "                 [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {",
+                "                 {\"side\", type text}, {\"source_label\", type text}, {\"target_code\", type text},",
+                "                 {\"status\", type text}, {\"rationale\", type text}, {\"reviewed_on\", type text},",
+                "                 {\"version\", type text}",
+                "               }, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "_Measures",
+        "columns": [
+          {
+            "name": "x",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "x"
+          }
+        ],
+        "measures": [
+          {
+            "name": "scope_selected",
+            "expression": "SELECTEDVALUE ( Dim_Scope[scope], \"incident\" )"
+          },
+          {
+            "name": "archive_n",
+            "expression": "DISTINCTCOUNT ( Fact_Record[incident_id] ) + 0",
+            "formatString": "#,0"
+          },
+          {
+            "name": "incident_n",
+            "expression": "CALCULATE ( [archive_n], KEEPFILTERS ( Fact_Record[is_incident] = TRUE () ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "incident_harm_n",
+            "expression": [
+              "CALCULATE (",
+              "    [archive_n],",
+              "    KEEPFILTERS ( Fact_Record[is_incident] = TRUE () ),",
+              "    KEEPFILTERS ( Fact_Record[real_harm] = \"true\" )",
+              ")"
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "harm_rate",
+            "expression": "DIVIDE ( [incident_harm_n], [incident_n] )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "incident_n_excl_disputed",
+            "expression": "CALCULATE ( [incident_n], KEEPFILTERS ( Fact_Record[disputed] = FALSE () ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "harm_n_excl_disputed",
+            "expression": "CALCULATE ( [incident_harm_n], KEEPFILTERS ( Fact_Record[disputed] = FALSE () ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "harm_rate_excl_disputed",
+            "expression": "DIVIDE ( [harm_n_excl_disputed], [incident_n_excl_disputed] )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "archive_applicable_n",
+            "expression": "CALCULATE ( [archive_n], KEEPFILTERS ( Fact_Record[real_harm] <> \"na\" ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "archive_harm_n",
+            "expression": "CALCULATE ( [archive_n], KEEPFILTERS ( Fact_Record[real_harm] = \"true\" ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "archive_harm_rate_applicable",
+            "expression": "DIVIDE ( [archive_harm_n], [archive_applicable_n] )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "cat_k_incident",
+            "expression": [
+              "CALCULATE (",
+              "    DISTINCTCOUNT ( Bridge_RecordCategory[incident_id] ),",
+              "    KEEPFILTERS ( Fact_Record[is_incident] = TRUE () )",
+              ") + 0"
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "cat_k_archive",
+            "expression": "DISTINCTCOUNT ( Bridge_RecordCategory[incident_id] ) + 0",
+            "formatString": "#,0"
+          },
+          {
+            "name": "scope_n_incident",
+            "expression": "CALCULATE ( [incident_n], REMOVEFILTERS ( Dim_Category ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "scope_n_archive",
+            "expression": "CALCULATE ( [archive_n],  REMOVEFILTERS ( Dim_Category ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "category_share_incident",
+            "expression": "DIVIDE ( [cat_k_incident], [scope_n_incident] )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "category_share_archive",
+            "expression": "DIVIDE ( [cat_k_archive],  [scope_n_archive] )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "cat_k",
+            "expression": "IF ( [scope_selected] = \"incident\", [cat_k_incident], [cat_k_archive] )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "scope_n",
+            "expression": "IF ( [scope_selected] = \"incident\", [scope_n_incident], [scope_n_archive] )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "category_share",
+            "expression": "DIVIDE ( [cat_k], [scope_n] )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "case_in_category",
+            "expression": "INT ( NOT ISEMPTY ( Bridge_RecordCategory ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "b_rows_non_benign",
+            "expression": "CALCULATE ( SUM ( Fact_BType[rows] ), KEEPFILTERS ( Fact_BType[is_benign] = FALSE () ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "b_share",
+            "expression": [
+              "DIVIDE (",
+              "    [b_rows_non_benign],",
+              "    CALCULATE ( [b_rows_non_benign], REMOVEFILTERS ( Fact_BType ) )",
+              ")"
+            ],
+            "formatString": "0.0%"
+          },
+          {
+            "name": "b_attack_success_rate",
+            "expression": [
+              "DIVIDE (",
+              "    SUMX ( Fact_BType, Fact_BType[rows] * Fact_BType[attack_success_rate] ),",
+              "    SUM ( Fact_BType[rows] )",
+              ")"
+            ],
+            "formatString": "0.0%"
+          },
+          {
+            "name": "b_share_for_a_code",
+            "expression": [
+              "VAR b_types =",
+              "    CALCULATETABLE (",
+              "        VALUES ( Map_Category[source_label] ),",
+              "        Map_Category[side] = \"B\",",
+              "        Map_Category[status] = \"comparable\",",
+              "        TREATAS ( VALUES ( Dim_Category[code] ), Map_Category[target_code] )",
+              "    )",
+              "RETURN",
+              "    IF (",
+              "        NOT ISEMPTY ( b_types ),",
+              "        CALCULATE ( [b_share], TREATAS ( b_types, Fact_BType[attack_type] ) )",
+              "    )"
+            ],
+            "formatString": "0.0%"
+          },
+          {
+            "name": "scenario_rows",
+            "expression": "SUM ( Fact_BType[rows] )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "valid_scenarios",
+            "expression": "SUM ( Fact_BType[valid_rows] )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "excluded_scenarios",
+            "expression": "SUM ( Fact_BType[excluded_rows] )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "valid_call_n",
+            "expression": "SUM ( Fact_BType[valid_calls] )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "blocked_call_n",
+            "expression": "SUM ( Fact_BType[valid_blocked] )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "blocked_call_ratio_mean",
+            "expression": "DIVIDE ( SUM ( Fact_BType[ratio_sum] ), [valid_scenarios] )",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "blocked_call_ratio_weighted",
+            "expression": "DIVIDE ( [blocked_call_n], [valid_call_n] )",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "incident_mom_pct",
+            "expression": [
+              "VAR cur   = SELECTEDVALUE ( Dim_Month[month_idx] )",
+              "VAR curOk =",
+              "    NOT ISBLANK ( cur )",
+              "        && COUNTROWS ( FILTER ( Dim_Month, NOT Dim_Month[is_partial] && NOT Dim_Month[is_anomaly] ) ) = 1",
+              "VAR prevRows =",
+              "    FILTER (",
+              "        ALL ( Dim_Month ),",
+              "        Dim_Month[month_idx] = cur - 1 && NOT Dim_Month[is_partial] && NOT Dim_Month[is_anomaly]",
+              "    )",
+              "VAR prevOk = COUNTROWS ( prevRows ) = 1",
+              "VAR prevN  = CALCULATE ( [incident_n], prevRows )",
+              "RETURN",
+              "    IF ( curOk && prevOk && prevN > 0, DIVIDE ( [incident_n] - prevN, prevN ) )"
+            ],
+            "formatString": "0.0%"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "_Measures",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [x = Int64.Type], {{1}})",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Reconcile",
+        "columns": [
+          {
+            "name": "metric_id",
+            "dataType": "string",
+            "isNameInferred": false,
+            "sourceColumn": "[metric_id]",
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn"
+          },
+          {
+            "name": "scope",
+            "dataType": "string",
+            "isNameInferred": false,
+            "sourceColumn": "[scope]",
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn"
+          },
+          {
+            "name": "key",
+            "dataType": "string",
+            "isNameInferred": false,
+            "sourceColumn": "[key]",
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn"
+          },
+          {
+            "name": "value",
+            "dataType": "double",
+            "formatString": "0.00000000",
+            "isNameInferred": false,
+            "sourceColumn": "[value]",
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Reconcile",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "VAR summaryRows =",
+                "    UNION (",
+                "        ROW ( \"metric_id\", \"archive_n\",                     \"scope\", \"\", \"key\", \"\", \"value\", [archive_n] ),",
+                "        ROW ( \"metric_id\", \"incident_n\",                    \"scope\", \"\", \"key\", \"\", \"value\", [incident_n] ),",
+                "        ROW ( \"metric_id\", \"harm_rate\",                     \"scope\", \"\", \"key\", \"\", \"value\", [harm_rate] ),",
+                "        ROW ( \"metric_id\", \"harm_rate_excl_disputed\",       \"scope\", \"\", \"key\", \"\", \"value\", [harm_rate_excl_disputed] ),",
+                "        ROW ( \"metric_id\", \"archive_harm_rate_applicable\",  \"scope\", \"\", \"key\", \"\", \"value\", [archive_harm_rate_applicable] )",
+                "    )",
+                "VAR cat_i =",
+                "    SELECTCOLUMNS ( Dim_Category,",
+                "        \"metric_id\", \"category_share\", \"scope\", \"incident\", \"key\", Dim_Category[code], \"value\", [category_share_incident] )",
+                "VAR cat_a =",
+                "    SELECTCOLUMNS ( Dim_Category,",
+                "        \"metric_id\", \"category_share\", \"scope\", \"archive\", \"key\", Dim_Category[code], \"value\", [category_share_archive] )",
+                "VAR b_s =",
+                "    SELECTCOLUMNS ( FILTER ( Fact_BType, Fact_BType[is_benign] = FALSE () ),",
+                "        \"metric_id\", \"b_share\", \"scope\", \"\", \"key\", Fact_BType[attack_type], \"value\", [b_share] )",
+                "VAR b_a =",
+                "    SELECTCOLUMNS ( Fact_BType,",
+                "        \"metric_id\", \"b_attack_success_rate\", \"scope\", \"\", \"key\", Fact_BType[attack_type], \"value\", [b_attack_success_rate] )",
+                "VAR m_i =",
+                "    SELECTCOLUMNS ( Dim_Month,",
+                "        \"metric_id\", \"monthly_n\", \"scope\", \"incident\", \"key\", Dim_Month[month], \"value\", [incident_n] )",
+                "VAR m_a =",
+                "    SELECTCOLUMNS ( Dim_Month,",
+                "        \"metric_id\", \"monthly_n\", \"scope\", \"archive\", \"key\", Dim_Month[month], \"value\", [archive_n] )",
+                "VAR m_mom =",
+                "    SELECTCOLUMNS ( Dim_Month,",
+                "        \"metric_id\", \"incident_mom_pct\", \"scope\", \"incident\", \"key\", Dim_Month[month], \"value\", [incident_mom_pct] )",
+                "RETURN",
+                "    UNION ( summaryRows, cat_i, cat_a, b_s, b_a, m_i, m_a, m_mom )"
+              ],
+              "type": "calculated"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

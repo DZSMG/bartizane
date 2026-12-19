@@ -1,0 +1,141 @@
+DEFINE
+    MEASURE '_Measures'[scope_selected] =
+        SELECTEDVALUE ( Dim_Scope[scope], "incident" )
+
+    MEASURE '_Measures'[archive_n] =
+        DISTINCTCOUNT ( Fact_Record[incident_id] ) + 0
+
+    MEASURE '_Measures'[incident_n] =
+        CALCULATE ( [archive_n], KEEPFILTERS ( Fact_Record[is_incident] = TRUE () ) )
+
+    MEASURE '_Measures'[incident_harm_n] =
+        CALCULATE (
+            [archive_n],
+            KEEPFILTERS ( Fact_Record[is_incident] = TRUE () ),
+            KEEPFILTERS ( Fact_Record[real_harm] = "true" )
+        )
+
+    MEASURE '_Measures'[harm_rate] =
+        DIVIDE ( [incident_harm_n], [incident_n] )
+
+    MEASURE '_Measures'[incident_n_excl_disputed] =
+        CALCULATE ( [incident_n], KEEPFILTERS ( Fact_Record[disputed] = FALSE () ) )
+
+    MEASURE '_Measures'[harm_n_excl_disputed] =
+        CALCULATE ( [incident_harm_n], KEEPFILTERS ( Fact_Record[disputed] = FALSE () ) )
+
+    MEASURE '_Measures'[harm_rate_excl_disputed] =
+        DIVIDE ( [harm_n_excl_disputed], [incident_n_excl_disputed] )
+
+    MEASURE '_Measures'[archive_applicable_n] =
+        CALCULATE ( [archive_n], KEEPFILTERS ( Fact_Record[real_harm] <> "na" ) )
+
+    MEASURE '_Measures'[archive_harm_n] =
+        CALCULATE ( [archive_n], KEEPFILTERS ( Fact_Record[real_harm] = "true" ) )
+
+    MEASURE '_Measures'[archive_harm_rate_applicable] =
+        DIVIDE ( [archive_harm_n], [archive_applicable_n] )
+
+    MEASURE '_Measures'[cat_k_incident] =
+        CALCULATE (
+            DISTINCTCOUNT ( Bridge_RecordCategory[incident_id] ),
+            KEEPFILTERS ( Fact_Record[is_incident] = TRUE () )
+        ) + 0
+
+    MEASURE '_Measures'[cat_k_archive] =
+        DISTINCTCOUNT ( Bridge_RecordCategory[incident_id] ) + 0
+
+    MEASURE '_Measures'[scope_n_incident] =
+        CALCULATE ( [incident_n], REMOVEFILTERS ( Dim_Category ) )
+
+    MEASURE '_Measures'[scope_n_archive] =
+        CALCULATE ( [archive_n],  REMOVEFILTERS ( Dim_Category ) )
+
+    MEASURE '_Measures'[category_share_incident] =
+        DIVIDE ( [cat_k_incident], [scope_n_incident] )
+
+    MEASURE '_Measures'[category_share_archive] =
+        DIVIDE ( [cat_k_archive],  [scope_n_archive] )
+
+    MEASURE '_Measures'[cat_k] =
+        IF ( [scope_selected] = "incident", [cat_k_incident], [cat_k_archive] )
+
+    MEASURE '_Measures'[scope_n] =
+        IF ( [scope_selected] = "incident", [scope_n_incident], [scope_n_archive] )
+
+    MEASURE '_Measures'[category_share] =
+        DIVIDE ( [cat_k], [scope_n] )
+
+    MEASURE '_Measures'[case_in_category] =
+        INT ( NOT ISEMPTY ( Bridge_RecordCategory ) )
+
+    MEASURE '_Measures'[b_rows_non_benign] =
+        CALCULATE ( SUM ( Fact_BType[rows] ), KEEPFILTERS ( Fact_BType[is_benign] = FALSE () ) )
+
+    MEASURE '_Measures'[b_share] =
+        DIVIDE (
+            [b_rows_non_benign],
+            CALCULATE ( [b_rows_non_benign], REMOVEFILTERS ( Fact_BType ) )
+        )
+
+    MEASURE '_Measures'[b_attack_success_rate] =
+        DIVIDE (
+            SUMX ( Fact_BType, Fact_BType[rows] * Fact_BType[attack_success_rate] ),
+            SUM ( Fact_BType[rows] )
+        )
+
+    MEASURE '_Measures'[b_share_for_a_code] =
+        VAR b_types =
+            CALCULATETABLE (
+                VALUES ( Map_Category[source_label] ),
+                Map_Category[side] = "B",
+                Map_Category[status] = "comparable",
+                TREATAS ( VALUES ( Dim_Category[code] ), Map_Category[target_code] )
+            )
+        RETURN
+            IF (
+                NOT ISEMPTY ( b_types ),
+                CALCULATE ( [b_share], TREATAS ( b_types, Fact_BType[attack_type] ) )
+            )
+
+    MEASURE '_Measures'[scenario_rows] =
+        SUM ( Fact_BType[rows] )
+
+    MEASURE '_Measures'[valid_scenarios] =
+        SUM ( Fact_BType[valid_rows] )
+
+    MEASURE '_Measures'[excluded_scenarios] =
+        SUM ( Fact_BType[excluded_rows] )
+
+    MEASURE '_Measures'[valid_call_n] =
+        SUM ( Fact_BType[valid_calls] )
+
+    MEASURE '_Measures'[blocked_call_n] =
+        SUM ( Fact_BType[valid_blocked] )
+
+    MEASURE '_Measures'[blocked_call_ratio_mean] =
+        DIVIDE ( SUM ( Fact_BType[ratio_sum] ), [valid_scenarios] )
+
+    MEASURE '_Measures'[blocked_call_ratio_weighted] =
+        DIVIDE ( [blocked_call_n], [valid_call_n] )
+
+    MEASURE '_Measures'[incident_mom_pct] =
+        VAR cur   = SELECTEDVALUE ( Dim_Month[month_idx] )
+        VAR curOk =
+            NOT ISBLANK ( cur )
+                && COUNTROWS ( FILTER ( Dim_Month, NOT Dim_Month[is_partial] && NOT Dim_Month[is_anomaly] ) ) = 1
+        VAR prevRows =
+            FILTER (
+                ALL ( Dim_Month ),
+                Dim_Month[month_idx] = cur - 1 && NOT Dim_Month[is_partial] && NOT Dim_Month[is_anomaly]
+            )
+        VAR prevOk = COUNTROWS ( prevRows ) = 1
+        VAR prevN  = CALCULATE ( [incident_n], prevRows )
+        RETURN
+            IF ( curOk && prevOk && prevN > 0, DIVIDE ( [incident_n] - prevN, prevN ) )
+
+EVALUATE
+    CALCULATETABLE (
+        ROW ( "Distinct incidents", [cat_k_incident], "All incidents", [scope_n_incident] ),
+        Dim_Category[code] IN { "CRED", "IPI" }
+    )

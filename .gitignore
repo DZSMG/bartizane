@@ -1,4 +1,4 @@
-# Public release allowlist. Everything else stays local, including models,
+# Public release allowlist. Everything else stays local, including working models,
 # raw inputs, caches, audit exports, _archive/ and working notes.
 /*
 !/.gitignore
@@ -6,6 +6,13 @@
 !/README.md
 !/README.zh-CN.md
 !/requirements.txt
+
+!/powerbi/
+/powerbi/*
+!/powerbi/README.md
+!/powerbi/README.zh-CN.md
+!/powerbi/measures.dax
+!/powerbi/model.bim
 
 !/ci/
 /ci/*
