@@ -26,8 +26,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 安装依赖
-        run: pip install -r requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26.13.1"
+
+      - name: Public checks only (private rebuild and DAX export not run)
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m ruff check ci/release.py pipeline/mart.py pipeline/compare_mart.py tests
+          python -m pytest -q tests
+          npm --prefix tests ci --ignore-scripts
+          ./tests/node_modules/.bin/playwright install --with-deps chromium
+          echo "Private refresh, raw-data checks and three-way audit NOT RUN in public CI." >> "$GITHUB_STEP_SUMMARY"
 
       - name: 校验公开数据与核查记录
         run: python -m pipeline.validate_site
@@ -41,20 +51,34 @@ jobs:
           python -m pipeline.evidence_pages
           python -m pipeline.dashboard_pages
           quarto render site
-          for lang in en zh; do
-            for page in index dashboard evidence methodology; do
-              test -s "site/_site/$lang/$page.html"
-            done
-            cmp "site/downloads/Bartizane-$lang.pdf" "site/_site/downloads/Bartizane-$lang.pdf"
-          done
-          diff -qr site/data site/_site/data
-          diff -qr site/assets site/_site/assets
+          python ci/release.py --revision "$GITHUB_SHA" --run "$GITHUB_RUN_ID"
+
+      - name: Bilingual browser checks
+        run: npm --prefix tests test
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-report
+          path: tests/browser-results.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: release-manifest
+          path: manifest.json
+          if-no-files-found: error
 
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: site/_site
 
   deploy:
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     permissions:
       contents: read
       pages: write
@@ -68,3 +92,31 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-manifest
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26.13.1"
+      - name: Probe deployed files and dashboard
+        env:
+          BARTIZANE_BASE_URL: ${{ needs.deploy.outputs.url }}
+        run: |
+          test -n "$BARTIZANE_BASE_URL"
+          python ci/release.py --revision "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --url "$BARTIZANE_BASE_URL"
+          npm --prefix tests ci --ignore-scripts
+          ./tests/node_modules/.bin/playwright install --with-deps chromium
+          node tests/browser.cjs --smoke
+      - name: Flag possible live impact
+        if: failure()
+        run: echo "::error::Live verification failed. Inspect failed paths and obtain approval before restoring the last verified revision."
