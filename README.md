@@ -55,6 +55,24 @@ Open the [English report](http://127.0.0.1:8790/en/index.html). Press Ctrl+C to 
 
 - **Full recalculation** requires separate raw inputs. Place them under `dataset/` as specified in [config.py](pipeline/config.py) and run `python -m pipeline.run_all` before rendering. The preview needs only the snapshot in `site/data/`.
 
+## v1.5 local verification
+
+The [DuckDB mart](sql/schema.sql) rebuilds six tables from typed CSV inputs. [SQL views](sql/views.sql) calculate 106 results from cleaned data and carry through nine pre-aggregated success rates. The website still uses the reviewed Python snapshot. Power BI retains its existing data connections.
+
+To run the public checks, use Python 3.12, Node.js 26.13.1 and Quarto 1.6.42. Render the site as above before the browser tests.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m ruff check ci/release.py pipeline/mart.py pipeline/compare_mart.py tests
+python -m pytest -q tests
+npm --prefix tests ci --ignore-scripts
+npm --prefix tests exec -- playwright install chromium
+python ci/release.py --revision local --run preview
+npm --prefix tests test
+```
+
+Tests generate synthetic records in temporary directories. The browser suite checks both languages and intercepts outbound case links. The [workflow](.github/workflows/deploy.yml) gates deployment on the public build and compares deployed files with its manifest. Private verification requires the original inputs, approved mapping and a fresh Desktop export. It covers 33 raw checks and 115 three-way comparisons. Public CI skips that private work.
+
 ## License
 
 - **Code** uses the [MIT License](LICENSE).

@@ -55,6 +55,24 @@ python -m http.server 8790 --bind 127.0.0.1 -d site/_site
 
 - **完整复算**需另备原始数据。按 [配置文件](pipeline/config.py) 将数据放入 `dataset/`，在渲染前运行 `python -m pipeline.run_all`。仅预览时使用 `site/data/` 中的快照即可。
 
+## v1.5 本地验证
+
+[DuckDB 数据集市](sql/schema.sql)按显式字段类型从 CSV 重建六张表。[SQL 视图](sql/views.sql)根据清洗数据计算 106 项结果，另核对 9 项已有成功率的传递。网站仍采用审定的 Python 快照，Power BI 数据连接保持不变。
+
+公开检查使用 Python 3.12、Node.js 26.13.1 和 Quarto 1.6.42。运行浏览器测试前先按上节渲染网站。
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m ruff check ci/release.py pipeline/mart.py pipeline/compare_mart.py tests
+python -m pytest -q tests
+npm --prefix tests ci --ignore-scripts
+npm --prefix tests exec -- playwright install chromium
+python ci/release.py --revision local --run preview
+npm --prefix tests test
+```
+
+测试在临时目录生成合成记录。浏览器覆盖中英文，拦截案例外链。[工作流](.github/workflows/deploy.yml)在公开构建通过后才允许部署，并按构建清单复测线上文件。私有验收需要原始输入、审定映射及刷新后的桌面模型导出，包含 33 项原始检查和 115 项三方对账。公开 CI 跳过私有验收。
+
 ## 许可
 
 - **代码**（`pipeline/`、`site/assets/*.js`、构建配置）：MIT 许可，见 [LICENSE](LICENSE)。

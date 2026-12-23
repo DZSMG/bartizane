@@ -105,7 +105,21 @@
 !/reports/powerbi/model-zh.png
 
 /_archive/
-/tests/
+!/requirements-dev.txt
+!/pipeline/mart.py
+!/pipeline/compare_mart.py
+!/sql/
+/sql/*
+!/sql/schema.sql
+!/sql/views.sql
+!/tests/
+/tests/*
+!/tests/test_mart.py
+!/tests/test_release.py
+!/tests/browser.cjs
+!/tests/package.json
+!/tests/package-lock.json
+!/ci/release.py
 node_modules/
 **/__pycache__/
 *.pyc
