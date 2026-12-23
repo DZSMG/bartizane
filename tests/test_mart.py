@@ -88,7 +88,7 @@ def metrics(root):
 
 def test_hand_calculated(sample):
     d = metrics(sample)
-    assert d["incident_n", "", ""] == 6
+    assert d["incident_n", "", ""] == 5
     assert d["archive_n", "", ""] == 6
     assert d["harm_rate", "", ""] == 2 / 5
     assert d["harm_rate_excl_disputed", "", ""] == 1 / 4
